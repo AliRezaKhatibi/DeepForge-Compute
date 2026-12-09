@@ -14,7 +14,7 @@
     "colab_auth_verified": true,
     "kaggle_auth_verified": false,
     "colab_gpu_adapter_implemented": true,
-    "colab_gpu_verified": false,
+    "colab_gpu_verified": true,
     "kaggle_gpu_verified": false,
     "tpu_verified": false,
     "credentials_transferred": false,
@@ -23,7 +23,15 @@
     "colab_execution_scope_verified": true,
     "colab_t4_eligible_at_test": true,
     "colab_free_tier_verified": true,
-    "colab_credential_registered": true
+    "colab_credential_registered": true,
+    "colab_gpu_run_id": 48340461129,
+    "colab_gpu_job_id": 148433140869,
+    "colab_mcp_tools_verified": true,
+    "colab_t4_allocation_verified": true,
+    "colab_cuda_training_verified": true,
+    "colab_evidence_retrieval_verified": true,
+    "colab_release_request_verified": true,
+    "colab_training_steps": 30
   },
   "private_workloads_supported": false,
   "public_synthetic_only": true
