@@ -1,0 +1,41 @@
+name: Provider readiness (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Public synthetic or read-only provider check
+        type: choice
+        options: [colab-auth, kaggle-auth, colab-gpu]
+        default: colab-auth
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: provider-readiness
+  cancel-in-progress: false
+jobs:
+  provider:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install HTTP client
+        run: python3 -m pip install requests==2.32.5
+      - name: Colab read-only or synthetic GPU test
+        if: inputs.mode != 'kaggle-auth'
+        env:
+          COLAB_ACCESS_TOKEN: ${{ secrets.COLAB_ACCESS_TOKEN }}
+          COLAB_QUOTA_PROJECT: ${{ vars.COLAB_QUOTA_PROJECT }}
+          MODE: ${{ inputs.mode }}
+        run: python3 scripts/providers.py "$MODE"
+      - name: Kaggle read-only check
+        if: inputs.mode == 'kaggle-auth'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: python3 scripts/providers.py kaggle-auth
+      - name: Publish only synthetic evidence in job summary
+        if: success() && inputs.mode == 'colab-gpu'
+        run: cat results/colab-smoke.json >> "$GITHUB_STEP_SUMMARY"
