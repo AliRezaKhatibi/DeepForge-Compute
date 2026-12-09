@@ -1,0 +1,48 @@
+name: Public CIFAR descriptor benchmark
+on:
+  push:
+    branches: [main]
+    paths: ['configs/public-benchmark-once.json']
+  workflow_dispatch:
+    inputs:
+      dataset:
+        type: choice
+        options: ['10', '100']
+        default: '10'
+      method:
+        type: choice
+        options: [phash, dhash, sha256, sscd, dino, clip]
+        default: phash
+permissions:
+  contents: read
+concurrency:
+  group: public-colab-benchmark
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate public benchmark scripts
+        run: |
+          python -m pip install requests==2.32.5
+          python -m py_compile scripts/public_cifar.py scripts/public_colab.py
+      - name: Run one public data descriptor test on free Colab
+        env:
+          COLAB_ACCESS_TOKEN: ${{ secrets.COLAB_ACCESS_TOKEN }}
+          COLAB_QUOTA_PROJECT: ${{ vars.COLAB_QUOTA_PROJECT }}
+          DATASET: ${{ inputs.dataset || '10' }}
+          METHOD: ${{ inputs.method || 'phash' }}
+        run: python scripts/public_colab.py --dataset "$DATASET" --method "$METHOD"
+      - name: Archive encrypted output only
+        if: ${{ always() && hashFiles('results/encrypted/*.dfc') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-cifar-encrypted
+          path: results/encrypted/
+          if-no-files-found: error
+          retention-days: 7

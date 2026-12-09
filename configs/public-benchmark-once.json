@@ -1,0 +1,6 @@
+{
+  "purpose": "public descriptor interoperability check",
+  "dataset": 10,
+  "method": "phash",
+  "trigger": "one-time owner authorized push"
+}
