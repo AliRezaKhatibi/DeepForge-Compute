@@ -1,0 +1,58 @@
+name: Colab credential check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/colab-auth-check.yml'
+permissions:
+  contents: read
+jobs:
+  auth:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify credential and free-tier eligibility without allocation
+        env:
+          COLAB_ACCESS_TOKEN: ${{ secrets.COLAB_ACCESS_TOKEN }}
+          COLAB_QUOTA_PROJECT: ${{ vars.COLAB_QUOTA_PROJECT }}
+        shell: python
+        run: |
+          import os, json, urllib.request, urllib.error, urllib.parse
+          token = os.environ.get("COLAB_ACCESS_TOKEN", "").strip()
+          if not token or any(c.isspace() for c in token):
+              raise SystemExit("::error::COLAB_ACCESS_TOKEN missing or malformed")
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          def get(url, headers=None):
+              try:
+                  with opener.open(urllib.request.Request(url, headers=headers or {}), timeout=20) as response:
+                      return json.load(response)
+              except urllib.error.HTTPError as e:
+                  raise SystemExit("::error::Provider HTTP " + str(e.code)) from None
+              except (urllib.error.URLError, TimeoutError, ValueError):
+                  raise SystemExit("::error::Provider transport or JSON failure") from None
+          info = get("https://oauth2.googleapis.com/tokeninfo?" + urllib.parse.urlencode({"access_token": token}))
+          scopes = set(info.get("scope", "").split())
+          full = "https://www.googleapis.com/auth/colaboratory" in scopes
+          readonly = "https://www.googleapis.com/auth/colaboratory.readonly" in scopes
+          if not (full or readonly):
+              raise SystemExit("::error::Colab OAuth scope missing")
+          print("PASS: Colab token valid")
+          print("Execution scope granted:", full)
+          print("Remaining token lifetime sufficient for GPU test:", int(info.get("expires_in", 0)) >= 1200)
+          headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
+          project = os.environ.get("COLAB_QUOTA_PROJECT", "").strip()
+          if project:
+              headers["X-Goog-User-Project"] = project
+          base = "https://colaboratory.googleapis.com/v1beta/"
+          sub = get(base + "subscription", headers)
+          specs = get(base + "runtimespecs", headers)
+          target = {"variant":"VARIANT_GPU","accelerator":"T4","shape":"SHAPE_STANDARD"}
+          eligible = any(s.get("key") == target and s.get("eligible") is True for s in specs.get("runtimeSpecs", []))
+          print("Free tier:", sub.get("tier") == "SUBSCRIPTION_TIER_FREE")
+          print("T4 eligible:", eligible)
+          print("PASS: read-only provider check; no runtime allocated")
