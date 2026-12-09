@@ -1,0 +1,19 @@
+{
+  "date_utc": "2026-12-09",
+  "provider": "Google Colab",
+  "subscription": "free",
+  "accelerator": "T4",
+  "run_id": 48340461129,
+  "job_id": 148433140869,
+  "workflow_conclusion": "success",
+  "verified": {
+    "api_authentication": true,
+    "mcp_tools": true,
+    "t4_allocation": true,
+    "remote_cuda_training": true,
+    "evidence_retrieval": true,
+    "release_request": true
+  },
+  "training_steps": 30,
+  "evidence_source": "Verified GitHub job logs and successful workflow evidence validation; exact loss values not extracted here."
+}
