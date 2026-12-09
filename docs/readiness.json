@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "date_utc": "2026-12-09",
+  "public_runner": {
+    "verified": true,
+    "run_id": 48338402037
+  },
+  "cpu_ci": {
+    "verified": true,
+    "run_id": 48338930242,
+    "unit_tests_passed": 6
+  },
+  "provider_readiness": {
+    "colab_auth_verified": false,
+    "kaggle_auth_verified": false,
+    "colab_gpu_adapter_implemented": true,
+    "colab_gpu_verified": false,
+    "kaggle_gpu_verified": false,
+    "tpu_verified": false,
+    "credentials_transferred": false,
+    "manual_dispatch_required": true
+  },
+  "private_workloads_supported": false,
+  "public_synthetic_only": true
+}
