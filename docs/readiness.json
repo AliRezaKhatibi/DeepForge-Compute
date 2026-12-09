@@ -11,14 +11,19 @@
     "unit_tests_passed": 6
   },
   "provider_readiness": {
-    "colab_auth_verified": false,
+    "colab_auth_verified": true,
     "kaggle_auth_verified": false,
     "colab_gpu_adapter_implemented": true,
     "colab_gpu_verified": false,
     "kaggle_gpu_verified": false,
     "tpu_verified": false,
     "credentials_transferred": false,
-    "manual_dispatch_required": true
+    "manual_dispatch_required": true,
+    "colab_auth_run_id": 48340117464,
+    "colab_execution_scope_verified": true,
+    "colab_t4_eligible_at_test": true,
+    "colab_free_tier_verified": true,
+    "colab_credential_registered": true
   },
   "private_workloads_supported": false,
   "public_synthetic_only": true
