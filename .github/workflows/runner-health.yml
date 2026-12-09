@@ -1,0 +1,18 @@
+name: Public runner health
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/runner-health.yml'
+permissions:
+  contents: read
+jobs:
+  runner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify hosted runner without secrets
+        run: |
+          python3 --version
+          python3 -c 'import platform; print(platform.system(), platform.machine()); print("PASS: public standard runner")'
